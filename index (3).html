@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Certificate Viewer – Pabok Technologies</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #e8ecf3;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .hidden { display: none !important; }
+
+    .screen { width: 100%; max-width: 420px; margin: 0 auto; }
+
+    /* LOGIN */
+    .login-card {
+      background: white;
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+    .brand-logo {
+      width: 40px; height: 40px; background: #1a3a6b; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-logo svg { width: 22px; height: 22px; }
+    .brand-name { font-weight: 700; font-size: 15px; color: #1a3a6b; }
+    .brand-tagline { font-size: 11px; color: #888; }
+    .login-title { font-size: 22px; font-weight: 700; color: #111; margin-bottom: 6px; }
+    .login-sub { font-size: 13px; color: #666; margin-bottom: 24px; line-height: 1.5; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #333; margin-bottom: 6px; }
+    .form-group input {
+      width: 100%; padding: 10px 14px; border: 1.5px solid #dde1e9;
+      border-radius: 8px; font-size: 14px; color: #111; outline: none; transition: border-color 0.2s;
+    }
+    .form-group input:focus { border-color: #1a3a6b; }
+    .error-msg {
+      display: none; color: #c0392b; font-size: 12px; margin-bottom: 12px;
+      padding: 8px 12px; background: #fdf0ef; border-radius: 6px;
+    }
+    .error-msg.show { display: block; }
+    .btn-primary {
+      width: 100%; background: #1a3a6b; color: white; border: none;
+      border-radius: 9px; padding: 13px; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: background 0.2s, transform 0.1s; margin-top: 6px;
+    }
+    .btn-primary:hover { background: #142d54; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* CERT SCREEN */
+    .cert-wrapper { display: flex; flex-direction: column; gap: 14px; }
+    .congrats-banner {
+      background: #1a3a6b; color: white; border-radius: 12px;
+      padding: 18px 20px; text-align: center; font-size: 18px; font-weight: 600;
+    }
+
+    /* TIMER */
+    .timer-bar {
+      background: #e05c3a; color: white; border-radius: 24px;
+      padding: 10px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 8px; font-size: 15px; font-weight: 600; transition: background 0.4s;
+    }
+    .timer-bar.urgent { background: #b02020; animation: pulse 0.8s ease-in-out infinite; }
+    .timer-bar.ended { background: #666; animation: none; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+    /* CERT CARD */
+    .cert-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.09); }
+    .cert-topbar, .cert-bottombar { height: 14px; background: linear-gradient(to right, #111 55%, #1a3a6b 100%); }
+    .cert-body { padding: 20px 22px; }
+    .cert-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .cert-logo-icon { width: 36px; height: 36px; flex-shrink: 0; }
+    .cert-logo-icon svg { width: 36px; height: 36px; }
+    .cert-company { font-weight: 700; font-size: 14px; color: #1a3a6b; }
+    .cert-company-sub { font-size: 11px; color: #999; }
+    .cert-title {
+      text-align: center; font-size: 18px; font-weight: 800; color: #111;
+      letter-spacing: 0.5px; line-height: 1.35; margin: 16px 0 14px;
+      border-top: 1px solid #eee; padding-top: 14px;
+    }
+    .cert-text { font-size: 12px; line-height: 1.75; color: #333; text-align: justify; margin-bottom: 10px; }
+    .cert-details { margin: 16px 0 14px; border-top: 1px solid #eee; padding-top: 14px; }
+    .cert-details div { font-size: 12px; color: #222; margin-bottom: 5px; }
+    .cert-details span { font-weight: 700; }
+    .cert-footer-row {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-top: 18px; border-top: 1px solid #eee; padding-top: 14px; gap: 12px;
+    }
+    .cert-sig { font-size: 11px; color: #555; }
+    .sig-line { font-size: 18px; color: #999; letter-spacing: -2px; margin-bottom: 2px; }
+    .cert-qr-note { font-size: 10px; color: #c0392b; font-style: italic; text-align: right; max-width: 160px; line-height: 1.4; }
+
+    /* EXPIRED */
+    .expired-box { background: white; border-radius: 12px; padding: 36px 24px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.09); }
+    .expired-icon { font-size: 40px; margin-bottom: 12px; }
+    .expired-title { font-size: 20px; font-weight: 700; color: #111; margin-bottom: 8px; }
+    .expired-sub { font-size: 13px; color: #666; line-height: 1.6; margin-bottom: 22px; }
+    .btn-secondary {
+      background: #1a3a6b; color: white; border: none; border-radius: 8px;
+      padding: 11px 28px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s;
+    }
+    .btn-secondary:hover { background: #142d54; }
+
+    /* LOGOUT */
+    .btn-logout {
+      width: 100%; background: #8a8a8a; color: white; border: none; border-radius: 10px;
+      padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s;
+    }
+    .btn-logout:hover { background: #6e6e6e; }
+
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .login-card { padding: 28px 20px; }
+      .cert-body { padding: 16px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div class="screen" id="loginScreen">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="16" cy="16" r="14" stroke="white" stroke-width="2"/>
+            <path d="M10 16 Q16 8 22 16 Q16 24 10 16Z" fill="white" opacity="0.8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Pabok Technologies</div>
+          <div class="brand-tagline">We make you shine</div>
+        </div>
+      </div>
+      <h1 class="login-title">Certificate Portal</h1>
+      <p class="login-sub">Enter your credentials to access your internship certificate.</p>
+      <div class="form-group">
+        <label for="internId">Intern ID</label>
+        <input type="text" id="internId" placeholder="e.g. 120260009" />
+      </div>
+      <div class="form-group">
+        <label for="regNo">Register Number</label>
+        <input type="text" id="regNo" placeholder="e.g. 30124U50011" />
+      </div>
+      <div class="error-msg" id="loginError">Invalid credentials. Please try again.</div>
+      <button class="btn-primary" onclick="handleLogin()">View Certificate</button>
+    </div>
+  </div>
+
+  <!-- CERTIFICATE SCREEN -->
+  <div class="screen hidden" id="certScreen">
+    <div class="cert-wrapper">
+
+      <div class="congrats-banner">
+        🎉 Congratulations, <span id="studentName">Gokul Raj N</span>!
+      </div>
+
+      <div class="timer-bar" id="timerBar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Access ends in: <span id="timerDisplay">02:00</span>
+      </div>
+
+      <div class="cert-card" id="certCard">
+        <div class="cert-topbar"></div>
+        <div class="cert-body">
+          <div class="cert-brand">
+            <div class="cert-logo-icon">
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="16" cy="16" r="14" stroke="#1a3a6b" stroke-width="2"/>
+                <path d="M10 16 Q16 8 22 16 Q16 24 10 16Z" fill="#1a3a6b" opacity="0.8"/>
+              </svg>
+            </div>
+            <div>
+              <div class="cert-company">Pabok Technologies</div>
+              <div class="cert-company-sub">We make you shine</div>
+            </div>
+          </div>
+
+          <div class="cert-title">PROFESSIONAL<br>INTERNSHIP COMPLETION</div>
+
+          <p class="cert-text">
+            This is to certify that <strong>Mr. Gokul Raj N</strong>, student of <strong>Adhiparasakthi College of Arts and Science, Ranipet District</strong>, pursuing <strong>B.Sc (Artificial Intelligence)</strong>, with Register Number <strong>30124U50011</strong>, has successfully completed the <strong>One Month Internship</strong> in Frontend Development.
+          </p>
+          <p class="cert-text">
+            During this period, the candidate actively participated in training sessions as part of the remote internship and successfully completed the assigned practical tasks and web development projects. The intern demonstrated a good understanding of frontend development concepts and responsive web design principles, along with strong problem-solving skills and consistency in task completion.<br><br>
+            We appreciate the dedication and performance shown during the internship period.
+          </p>
+
+          <div class="cert-details">
+            <div><span>Intern Id :</span> 120260009</div>
+            <div><span>Internship Period:</span> 05.05.2026 – 04.06.2026</div>
+            <div><span>Date of Issue:</span> 06.06.2026</div>
+          </div>
+
+          <div class="cert-footer-row">
+            <div class="cert-sig">
+              <div class="sig-line">~~~~~</div>
+              <div>Chief Executive Officer</div>
+            </div>
+            <div class="cert-qr-note">* Only credentials with a QR code are considered valid.</div>
+          </div>
+        </div>
+        <div class="cert-bottombar"></div>
+      </div>
+
+      <div class="expired-box hidden" id="expiredBox">
+        <div class="expired-icon">⏰</div>
+        <div class="expired-title">Access Expired</div>
+        <div class="expired-sub">Your session has ended. Please log in again to view your certificate.</div>
+        <button class="btn-secondary" onclick="resetToLogin()">Back to Login</button>
+      </div>
+
+      <button class="btn-logout" id="logoutBtn" onclick="handleLogout()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        Logout &amp; Exit
+      </button>
+
+    </div>
+  </div>
+
+  <script>
+    const ACCESS_DURATION_SECONDS = 120;
+
+    const VALID_CREDENTIALS = [
+      { internId: "120260009", regNo: "30124U50011", name: "Gokul Raj N" }
+    ];
+
+    let timerInterval = null;
+    let secondsLeft = ACCESS_DURATION_SECONDS;
+
+    const loginScreen  = document.getElementById("loginScreen");
+    const certScreen   = document.getElementById("certScreen");
+    const loginError   = document.getElementById("loginError");
+    const timerBar     = document.getElementById("timerBar");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const certCard     = document.getElementById("certCard");
+    const expiredBox   = document.getElementById("expiredBox");
+    const logoutBtn    = document.getElementById("logoutBtn");
+    const studentName  = document.getElementById("studentName");
+
+    function handleLogin() {
+      const internId = document.getElementById("internId").value.trim();
+      const regNo    = document.getElementById("regNo").value.trim();
+      const match = VALID_CREDENTIALS.find(c => c.internId === internId && c.regNo === regNo);
+      if (!match) { loginError.classList.add("show"); return; }
+      loginError.classList.remove("show");
+      studentName.textContent = match.name;
+      loginScreen.classList.add("hidden");
+      certScreen.classList.remove("hidden");
+      secondsLeft = ACCESS_DURATION_SECONDS;
+      updateTimerDisplay();
+      startTimer();
+    }
+
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Enter" && !loginScreen.classList.contains("hidden")) handleLogin();
+    });
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        secondsLeft--;
+        updateTimerDisplay();
+        if (secondsLeft <= 30) timerBar.classList.add("urgent");
+        if (secondsLeft <= 0) expireAccess();
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(secondsLeft / 60);
+      const s = secondsLeft % 60;
+      timerDisplay.textContent = String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+    }
+
+    function expireAccess() {
+      clearInterval(timerInterval);
+      timerDisplay.textContent = "00:00";
+      timerBar.classList.remove("urgent");
+      timerBar.classList.add("ended");
+      certCard.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
+      expiredBox.classList.remove("hidden");
+    }
+
+    function handleLogout() { expireAccess(); }
+
+    function resetToLogin() {
+      clearInterval(timerInterval);
+      certCard.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+      expiredBox.classList.add("hidden");
+      timerBar.classList.remove("urgent","ended");
+      document.getElementById("internId").value = "";
+      document.getElementById("regNo").value = "";
+      loginError.classList.remove("show");
+      certScreen.classList.add("hidden");
+      loginScreen.classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
